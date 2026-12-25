@@ -1,0 +1,8 @@
+node_modules/
+dist/
+storage/assets/*
+storage/exports/*
+!storage/assets/.gitkeep
+!storage/exports/.gitkeep
+.DS_Store
+.env

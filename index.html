@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f4f3ef">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23d5f36a'/%3E%3Ctext x='7' y='23' font-size='23' font-family='Arial' font-weight='bold' fill='%2322241f'%3Er.%3C/text%3E%3C/svg%3E">
+  <title>Remix Studio</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Remix Studio home"><span class="brand-mark">r.</span><span>remix<span class="brand-light">studio</span></span></a>
+    <div class="top-actions">
+      <span class="save-state" id="saveState"><i></i> All changes saved</span>
+      <button class="button button-outline" id="rebuildBtn">✳ <span>Build layers</span></button>
+      <button class="button button-outline variants-trigger" id="variantsBtn">✦ <span>Make variants</span></button>
+      <button class="button button-outline" id="openProjectBtn" title="Open a Remix project">Open</button>
+      <button class="button button-outline" id="saveProjectBtn" title="Save editable project">Save project</button>
+      <button class="button button-outline" id="imageExportBtn" title="Export a still PNG">PNG</button>
+      <button class="button button-dark" id="exportBtn"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v10m0 0 4-4m-4 4L6 8M3 13v4h14v-4"/></svg>Export video</button>
+      <input id="projectFileInput" type="file" accept=".remix,.json,application/json" hidden>
+    </div>
+  </header>
+  <main class="app-shell">
+    <aside class="left-panel">
+      <div class="panel-heading"><div><span class="eyebrow">YOUR DESIGN</span><h1 id="designName">Untitled design</h1></div><button class="icon-button" id="renameBtn" title="Rename design" aria-label="Rename design">✎</button></div>
+      <label class="upload-card" for="fileInput"><span class="upload-icon">↑</span><span><strong>Upload a graphic</strong><small>JPG, PNG or WebP</small></span><span class="upload-arrow">↗</span></label>
+      <input id="fileInput" type="file" accept="image/*" hidden>
+      <div class="quick-tools">
+        <button class="tool-button" id="textBtn"><span class="tool-glyph text-glyph">T</span><span>Add text</span><kbd>T</kbd></button>
+        <button class="tool-button" id="coverBtn"><span class="tool-glyph cover-glyph">▧</span><span>Cover area</span><kbd>R</kbd></button>
+        <button class="tool-button" id="detectBtn"><span class="tool-glyph detect-glyph">✳</span><span>Find text</span><span class="new-pill">AI</span></button>
+      </div>
+      <div class="section-label"><span>LAYERS</span><button id="addLayerBtn" class="tiny-add" title="Add text">+</button></div>
+      <div class="layer-list" id="layerList"></div>
+      <div class="left-bottom">
+        <div class="sample-label">TRY AN EXAMPLE</div>
+        <div class="samples">
+          <button class="sample-card active" data-src="uploads/motivation-template-3.jpg" aria-label="Open Take the risk example"><img src="uploads/motivation-template-3.jpg" alt="Take the risk poster"><span>Risk</span></button>
+          <button class="sample-card" data-src="uploads/motivation-template-2.jpg" aria-label="Open Don't waste your time example"><img src="uploads/motivation-template-2.jpg" alt="Don't waste your time poster"><span>Time</span></button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="workspace">
+      <div class="workspace-toolbar"><div class="crumb"><span>Design</span><span class="crumb-slash">/</span><span id="crumbName">Untitled design</span></div><div class="canvas-tools"><div class="variant-nav" id="variantNav" hidden><button class="mini-button" id="variantPrev" aria-label="Previous variant">‹</button><select id="variantSelect" aria-label="Choose variant"><option>Original</option></select><button class="mini-button" id="variantNext" aria-label="Next variant">›</button></div><button class="mini-button" id="undoBtn" title="Undo" aria-label="Undo">↶</button><button class="mini-button" id="redoBtn" title="Redo" aria-label="Redo">↷</button><span class="toolbar-divider"></span><button class="mini-button" id="zoomOut" aria-label="Zoom out">−</button><span class="zoom-value" id="zoomValue">Fit</span><button class="mini-button" id="zoomIn" aria-label="Zoom in">+</button></div></div>
+      <div class="stage-area" id="stageArea"><div class="canvas-wrap" id="canvasWrap"><canvas id="designCanvas" aria-label="Editable design canvas"></canvas><div class="frame-guide" id="frameGuide" hidden><div class="frame-guide-hole" id="frameGuideHole"></div></div></div><div class="empty-state" id="emptyState"><div class="empty-icon">✦</div><strong>Your canvas is ready</strong><span>Upload a graphic or choose an example</span><label class="button button-dark" for="fileInput">Choose an image</label></div></div>
+      <div class="bottom-hint"><span>Click an element to edit</span><span class="hint-dot">·</span><span>Drag to move</span><span class="hint-spacer"></span><span id="dimensions">—</span></div>
+      <section class="timeline-dock" aria-label="Animation and audio timeline">
+        <div class="timeline-toolbar">
+          <div class="timeline-title"><span class="timeline-live-dot"></span><div><strong>Motion timeline</strong><small id="playheadLabel">00:00.00 / 00:06.00</small></div></div>
+          <div class="timeline-controls">
+            <button class="transport-button" id="playBtn" title="Play preview">▶ <span>Preview</span></button>
+            <button class="transport-button" id="stopBtn" title="Stop preview">■</button>
+            <label class="timeline-setting">Duration <select id="durationSelect"><option value="3">3s</option><option value="5">5s</option><option value="6" selected>6s</option><option value="8">8s</option><option value="10">10s</option><option value="15">15s</option><option value="20">20s</option></select></label>
+            <label class="timeline-setting">FPS <select id="fpsSelect"><option value="24">24</option><option value="30" selected>30</option><option value="60">60</option></select></label>
+            <label class="timeline-setting">Frame <select id="outputFormat"><option value="portrait" selected>9:16</option><option value="square">1:1</option><option value="landscape">16:9</option><option value="source">Source</option></select></label>
+            <label class="timeline-setting" title="How the design fills the video frame">Background <select id="backgroundFit"><option value="blur" selected>Blur fill</option><option value="stretch">Stretch</option><option value="crop">Crop</option></select></label>
+          </div>
+        </div>
+        <div class="timeline-scrub-row"><span class="timecode">00:00</span><input id="timelineScrubber" type="range" min="0" max="180" value="0" step="1" aria-label="Timeline playhead"><span class="timecode" id="durationTimecode">00:06</span></div>
+        <div class="timeline-body">
+          <div class="timeline-tracks" id="timelineTracks"><div class="timeline-empty">Import a layered design to animate its elements.</div></div>
+          <div class="audio-track-panel">
+            <div class="audio-track-info"><span class="audio-track-icon">♫</span><div><strong id="audioTrackName">No music added</strong><small id="audioTrackMeta">Add a music or sound track</small></div></div>
+            <div class="audio-track-actions">
+              <label class="button button-outline add-music-button" for="musicInput">＋ Add music</label>
+              <input id="musicInput" type="file" accept="audio/*" hidden>
+              <label class="volume-control">Vol <input id="musicVolume" type="range" min="0" max="1" step="0.01" value="0.45"></label>
+              <label class="volume-control start-control" title="Start the song at this time (seconds)">Start <input id="musicStart" type="number" min="0" max="3600" step="0.5" value="0" aria-label="Music start time in seconds"><span>s</span></label>
+              <button id="removeMusicBtn" class="mini-button" title="Remove music" disabled>×</button>
+            </div>
+          </div>
+        </div>
+        <audio id="musicPreview" preload="metadata"></audio>
+      </section>
+    </section>
+
+    <aside class="right-panel" id="propertiesPanel"><div class="properties-empty"><div class="select-icon">⌖</div><strong>Select an element</strong><span>Choose a layer on your design to edit it.</span></div></aside>
+  </main>
+  <div class="rebuild-dialog" id="rebuildDialog" hidden>
+    <section class="rebuild-card" role="dialog" aria-modal="true" aria-labelledby="rebuildTitle">
+      <header class="rebuild-head"><div><span class="eyebrow">AI-ASSISTED REBUILD</span><h2 id="rebuildTitle">Turn this graphic into layers</h2><p>Your image stays here. Use a vision-capable LLM to describe it as editable objects.</p></div><button class="dialog-close" id="closeRebuild" aria-label="Close">×</button></header>
+      <div class="rebuild-steps">
+        <div class="rebuild-step"><div class="step-title"><span class="step-number">1</span><div><strong>Send the graphic + prompt to your LLM</strong><small>Attach the original image in its chat, then paste this prompt.</small></div><button class="button button-outline copy-prompt" id="copyPrompt">Copy prompt</button></div><textarea id="llmPrompt" readonly spellcheck="false"></textarea></div>
+        <div class="rebuild-step"><div class="step-title"><span class="step-number">2</span><div><strong>Paste the JSON response</strong><small>Markdown fences, HTML entities and raw line breaks are cleaned up.</small></div></div><textarea id="jsonInput" class="json-input" placeholder="Paste the LLM response here — with or without code fences" spellcheck="false"></textarea><div class="import-row"><span id="importStatus">Only supported layers will be imported.</span><button class="button button-dark" id="importJson">Create editable design <span aria-hidden="true">↗</span></button></div></div>
+      </div>
+      <div class="rebuild-foot"><span>Creates a fresh layered approximation; your uploaded image is not sent anywhere. Complex textures may need manual touch-up.</span></div>
+    </section>
+  </div>
+  <div class="variants-dialog" id="variantsDialog" hidden>
+    <section class="variants-card" role="dialog" aria-modal="true" aria-labelledby="variantsTitle">
+      <header class="rebuild-head"><div><span class="eyebrow">LAYER-AWARE VARIANTS</span><h2 id="variantsTitle">Explore alternatives</h2><p>Keep your original layers and ask ChatGPT for small, targeted changes.</p></div><button class="dialog-close" id="closeVariants" aria-label="Close">×</button></header>
+      <div class="variant-language"><label for="variantLanguage">VARIANT LANGUAGE</label><select id="variantLanguage"><option value="English">English</option><option value="Pidgin English">Pidgin English</option></select></div>
+      <div class="variant-explainer"><span class="step-number">1</span><span><strong>Copy the prompt</strong><small>Attach the original graphic in ChatGPT, then paste the prompt. It includes your layer map and asks for word and color variants.</small></span><button class="button button-outline copy-prompt" id="copyVariantPrompt">Copy prompt</button></div>
+      <textarea id="variantPrompt" readonly spellcheck="false"></textarea>
+      <div class="variant-explainer second"><span class="step-number">2</span><span><strong>Paste the variants JSON</strong><small>Paste one long response; each option is just a name and changes to existing layer IDs.</small></span></div>
+      <textarea id="variantJson" class="variant-json" placeholder="{ &quot;variants&quot;: [ ... ] }" spellcheck="false"></textarea>
+      <div class="variant-import-row"><span id="variantStatus">Up to 100 variants. Text, color, and opacity changes only.</span><button class="button button-dark" id="importVariants">Add variants ↗</button></div>
+      <div class="variant-foot">Variants reuse your existing canvas, layer positions, sizes, and fonts. Nothing is rebuilt or flattened.</div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <div class="render-modal" id="renderModal" hidden>
+    <section class="render-card" role="dialog" aria-modal="true" aria-labelledby="renderTitle">
+      <div class="render-orb">▶</div><span class="eyebrow">VIDEO EXPORT</span><h2 id="renderTitle">Preparing your video</h2>
+      <p id="renderMessage">Bundling your editable layers and audio…</p>
+      <div class="render-progress"><i id="renderProgressBar"></i></div>
+      <div class="render-progress-meta"><span id="renderPercent">0%</span><span id="renderStage">Starting renderer</span></div>
+      <button id="closeRenderModal" class="button button-outline" hidden>Close</button>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="progressModal" hidden><div class="progress-card"><div class="progress-spark">✳</div><strong id="progressTitle">Finding text</strong><span id="progressMessage">Reading your graphic…</span><div class="progress-track"><i id="progressBar"></i></div><button id="cancelOcr" class="text-button">Cancel</button></div></div>
+</body>
+</html>
